@@ -1,93 +1,123 @@
-# swachhbot_localization
+# sandbox-sub
 
+> Part of [**sandbox-main**](https://gitlab.hs-coburg.de/look-andreas/sandbox-main).
 
+This repo is part of **sandbox-main**, used for educational purposes. It is a small
+example of a Python + ROS 2 project wired up with [Poetry](https://python-poetry.org/)
+for dependency management and a GitLab CI pipeline that runs the tests automatically.
 
-## Getting started
+Use it as a reference for how a ROS 2 component is structured, tested, and validated in CI.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+---
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Project layout
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.hs-coburg.de/swachhbot/swachhbot_localization.git
-git branch -M main
-git push -uf origin main
+sandbox-sub/
+├── src/                      # the package code (importable as `src`)
+│   ├── __init__.py
+│   └── utils.py              # plain-Python helpers, e.g. number_squared()
+├── tests/
+│   ├── test_component.py     # pure-Python tests (no ROS needed)
+│   └── ros2/                 # ROS 2 node tests (need rclpy / a sourced ROS env)
+│       ├── __init__.py
+│       ├── conftest.py       # session fixture: rclpy.init() / rclpy.shutdown()
+│       └── test_node_basics.py
+├── pyproject.toml            # dependencies + project metadata (Poetry)
+├── poetry.lock               # exact, reproducible dependency versions
+└── .gitlab-ci.yml            # the CI pipeline
 ```
 
-## Integrate with your tools
+**Why tests are split into two places** — this is the key idea:
 
-* [Set up project integrations](https://gitlab.hs-coburg.de/swachhbot/swachhbot_localization/-/settings/integrations)
+- `tests/test_component.py` tests plain Python. It does **not** import any ROS module,
+  so it can run in a normal Python environment.
+- `tests/ros2/` tests real ROS 2 nodes using `rclpy`. These only work when the ROS 2
+  environment is *sourced* (see below). The `conftest.py` fixture starts and stops the
+  ROS context so each test can create nodes without managing that itself.
 
-## Collaborate with your team
+Keeping them apart means the pure-Python tests stay fast and ROS-free, while the ROS
+tests get the full environment they need.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+---
 
-## Test and Deploy
+## Running it locally
 
-Use the built-in continuous integration in GitLab.
+You need Python 3.12+ and Poetry installed.
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+```bash
+poetry install                      # create the venv and install dependencies
+poetry run pytest tests/test_component.py   # run the pure-Python tests
+```
 
-***
+To run the ROS 2 tests you must be on a machine with **ROS 2 Jazzy** installed and
+source its environment first, so that `rclpy` and friends are importable:
 
-# Editing this README
+```bash
+source /opt/ros/jazzy/setup.bash    # makes rclpy / std_msgs available
+poetry run pytest tests/ros2/
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+If you don't have ROS 2 installed, the CI runs these tests for you (see next section).
 
-## Suggestions for a good README
+---
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## The CI pipeline (`.gitlab-ci.yml`)
 
-## Name
-Choose a self-explaining name for your project.
+Every push runs the pipeline on GitLab using the official `ros:jazzy` Docker image
+(Ubuntu 24.04 with ROS 2 Jazzy preinstalled). There is one stage, `component-test`,
+with two jobs that mirror the two test folders.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Both jobs install Poetry the same way, then differ only in how they run pytest:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+| Job | What it runs | ROS environment? |
+|-----|--------------|------------------|
+| `python-component-test` | `tests/test_component.py` | **No** — pure Python |
+| `ros-component-test`    | `tests/ros2/`            | **Yes** — sources `setup.bash` first |
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+The shared setup in each job:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+```yaml
+before_script:
+  - apt-get update -qq && apt-get install -y -qq pipx python-is-python3
+  - pipx install poetry
+  - export PATH="/root/.local/bin:$PATH"
+  - poetry config virtualenvs.in-project true   # build the venv in ./.venv
+  - poetry install
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+The ROS job adds one extra line before pytest:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```yaml
+script:
+  - source /opt/ros/jazzy/setup.bash   # puts rclpy/std_msgs on the Python path
+  - poetry run pytest tests/ros2/
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+That `source` line is what makes `import rclpy` work. Without it, the ROS tests fail
+with `ModuleNotFoundError: No module named 'rclpy'`. The pure-Python job deliberately
+does **not** source it, so ROS stays out of the way.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+The pipeline also caches the `.venv/` directory keyed on `poetry.lock`, so dependencies
+are only reinstalled when they actually change — repeat runs are much faster.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+---
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## ROS 2 notes & gotchas
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+A few things that trip people up in a ROS 2 + Poetry + pytest project:
 
-## License
-For open source projects, say how it is licensed.
+- **Source the environment for ROS code.** `rclpy`, `std_msgs`, etc. are provided by
+  the ROS installation, not by Poetry/PyPI. They are only importable after
+  `source /opt/ros/jazzy/setup.bash`.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- **Pin pytest below 9.1.** ROS Jazzy ships a `launch_testing` pytest plugin written for
+  an older pytest API. pytest **9.1+** tightened plugin validation and rejects it at
+  startup with a `PluginValidationError`. This repo pins `pytest (>=9.0.2,<9.1)` to avoid
+  that. If you bump pytest later and the ROS job suddenly fails before any test runs,
+  this is why.
+
+- **Initialise the ROS context once.** The `conftest.py` in `tests/ros2/` provides a
+  session-scoped, autouse fixture that calls `rclpy.init()` before the tests and
+  `rclpy.shutdown()` after. That's why the individual tests can just do
+  `Node("...")` without initialising ROS themselves.

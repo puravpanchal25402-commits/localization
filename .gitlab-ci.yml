@@ -1,0 +1,38 @@
+image: ros:jazzy
+
+cache:
+  key:
+    files:
+      - poetry.lock
+  paths:
+    - .venv/
+
+stages:
+  - component-test
+  
+python-component-test:
+  stage: component-test
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq pipx python-is-python3
+    - pipx install poetry
+    - export PATH="/root/.local/bin:$PATH"
+    - poetry config virtualenvs.in-project true
+    - poetry install
+    - source .venv/bin/activate
+  script:
+    - echo "Running pytest..."
+    - poetry run pytest tests/test_component.py
+
+ros-component-test:
+  stage: component-test
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq pipx python-is-python3
+    - pipx install poetry
+    - export PATH="/root/.local/bin:$PATH"
+    - poetry config virtualenvs.in-project true
+    - poetry install
+    - source .venv/bin/activate
+  script:
+    - source /opt/ros/jazzy/setup.bash
+    - echo "Running ROS2 node tests..."
+    - poetry run pytest tests/ros2/

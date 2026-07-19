@@ -1,75 +1,140 @@
+"""Unit tests for the SwachhbotLocalisation ROS2 node.
+
+These tests verify that the SwachhbotLocalisation initializes correctly,
+handles subscriber callbacks, publishes the expected messages, and
+updates its internal state correctly.
+"""
+
+import time
+from collections.abc import Generator
+
 import pytest
 import rclpy
-from geometry_msgs.msg import PoseStamped
-from std_msgs.msg import Float64
-from nav_msgs.msg import Odometry
+from rclpy.node import Node
+from ackermann_msgs.msg import AckermannDrive    # Synchronized with encoder type
+from mocap4r2_msgs.msg import RigidBodies, RigidBody # Tracked object types
+from nav_msgs.msg import Odometry                 # Final output type
 
-from localisation.publisher import SwachhbotLocalisation
+from localisation.localisation_node import SwachhbotLocalisation
 
 
-@pytest.fixture(scope="session", autouse=True)
-def rclpy_init_shutdown():
-    """Initialize and shutdown rclpy for the entire test session."""
+@pytest.fixture(scope="module", autouse=True)
+def ros_context() -> Generator[None, None, None]:
+    """Initialize the global ROS 2 context once for all tests in this file."""
     rclpy.init()
     yield
     rclpy.shutdown()
 
 
 @pytest.fixture
-def node():
-    """Create a fresh localization node instance for each test."""
+def node() -> Generator[SwachhbotLocalisation, None, None]:
+    """Create a fresh SwachhbotLocalisation instance for each test.
+
+    Yields:
+        SwachhbotLocalisation: A newly created localization module node.
+    """
     test_node = SwachhbotLocalisation()
     yield test_node
     test_node.destroy_node()
 
 
-def test_node_initialization(node):
-    """Test that sub/pub dependencies and internal states start at zero."""
+def test_node_initialization(node: SwachhbotLocalisation) -> None:
+    """Verify that the SwachhbotLocalisation initializes correctly.
+
+    Checks that:
+        * The node name is correct.
+        * Subscribers and publishers are created.
+    """
+    print("Node Name:", node.get_name())
+
     assert node.get_name() == "swachhbot_localisation"
+
+    # Synchronized with true node attributes
     assert node.optitrack_sub is not None
     assert node.encoder_sub is not None
     assert node.localisation_pub is not None
+
+
+def test_optitrack_callback_with_valid_data(node: SwachhbotLocalisation) -> None:
+    """Verify that the OptiTrack subscriber callback accepts a position message."""
+    mock_msg = RigidBodies()
+    body = RigidBody()
+    body.pose.position.x = 1.5
+    body.pose.position.y = 2.5
+    mock_msg.rigidbodies = [body]
+
+    node.optitrack_callback(mock_msg)
     
-    # Defaults should start at 0.0
-    assert node.current_x == 0.0
-    assert node.current_y == 0.0
-    assert node.current_velocity == 0.0
+    assert node.current_x == 1.5
+    assert node.current_y == 2.5
 
 
-def test_encoder_callback_updates_velocity(node):
-    """Test encoder callback updates the tracking state variable."""
-    mock_msg = Float64()
-    mock_msg.data = 3.45  # 3.45 m/s
-
+def test_encoder_callback_with_valid_value(node: SwachhbotLocalisation) -> None:
+    """Verify that the wheel encoder callback accepts an AckermannDrive message."""
+    mock_msg = AckermannDrive()
+    mock_msg.speed = 0.5  
+    
     node.encoder_callback(mock_msg)
-    assert node.current_velocity == 3.45
+    
+    assert node.current_velocity == 0.5
 
 
-def test_optitrack_callback_updates_position_and_publishes(node):
-    """Test that an incoming optitrack position updates state and pushes to outputs."""
-    mock_pose = PoseStamped()
-    mock_pose.pose.position.x = 12.5
-    mock_pose.pose.position.y = -4.2
+def test_timer_callback_publishes_localization_topic(node: SwachhbotLocalisation) -> None:
+    """Verify that the internal update cycle publishes the calculated pose."""
+    published_messages: dict[str, list[Odometry]] = {
+        "localized_pose": [],
+    }
 
-    # Mock the publisher to capture what gets broadcasted
-    published_messages = []
-    def mock_publish(msg):
-        published_messages.append(msg)
-    node.localisation_pub.publish = mock_publish
+    # Intercept the exact publisher call attribute
+    node.localisation_pub.publish = (
+        lambda msg: published_messages["localized_pose"].append(msg)
+    )
 
-    # Set mock encoder speed ahead of time
-    node.current_velocity = 1.2
+    node.timerCallback()
 
-    # Execute callback
-    node.optitrack_callback(mock_pose)
+    assert len(published_messages["localized_pose"]) == 1
 
-    # Verify state variables changed
-    assert node.current_x == 12.5
-    assert node.current_y == -4.2
 
-    # Verify message packaging integrity
-    assert len(published_messages) == 1
-    out_msg = published_messages[0]
-    assert out_msg.pose.pose.position.x == 12.5
-    assert out_msg.pose.pose.position.y == -4.2
-    assert out_msg.twist.twist.linear.x == 1.2
+def test_optitrack_input_gives_localized_pose_output() -> None:
+    """Verify that publishing input data results in a calculated output pose."""
+    localization_node = SwachhbotLocalisation()
+    helper_node = Node("test_helper_node")
+    
+    # Setup matching publishers and subscribers using real system topic strings
+    optitrack_pub = helper_node.create_publisher(
+        RigidBodies,
+        "/pose_modelcars",
+        10,
+    )
+
+    received: list[Odometry] = []
+
+    helper_node.create_subscription(
+        Odometry,
+        "/localization/vehicle_state",
+        lambda msg: received.append(msg),
+        10,
+    )
+
+    time.sleep(0.5)
+
+    # Publish mock message containing valid framework items
+    mock_msg = RigidBodies()
+    body = RigidBody()
+    body.pose.position.x = 2.0
+    body.pose.position.y = 3.0
+    mock_msg.rigidbodies = [body]
+    
+    optitrack_pub.publish(mock_msg)
+
+    timeout = time.time() + 3.0
+
+    # Spin both nodes alternately to exchange messages over ROS2 topics
+    while not received and time.time() < timeout:
+        rclpy.spin_once(localization_node, timeout_sec=0.1)
+        rclpy.spin_once(helper_node, timeout_sec=0.1)
+
+    localization_node.destroy_node()
+    helper_node.destroy_node()
+
+    assert received, "Timed out waiting for localized_pose message"

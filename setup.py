@@ -15,7 +15,7 @@ setup(
     zip_safe=True,
     maintainer='Prajeeth',
     maintainer_email='prajeeth.gunasekaran@hs-coburg.de',
-    description='TODO: Package description',
+    description='Localization module node for the SwachhBot project.',
     license='Apache-2.0',
     extras_require={
         'test': [
@@ -24,8 +24,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'talker = localisation.publisher:main',
-            'listener = localisation.subscriber:main',
+            # Fixed: Points to your actual localization node executable now
+            'localisation_node = localisation.localisation_node:main',
         ],
     },
 )

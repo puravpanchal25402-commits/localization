@@ -4,8 +4,10 @@ cache:
   key:
     files:
       - poetry.lock
+      - .pre-commit-config.yaml
   paths:
     - .venv/
+    - .cache/
 
 stages:
   - linting
@@ -15,11 +17,10 @@ stages:
 pre-commit-check:
   stage: linting
   before_script:
-    - apt-get update -qq && apt-get install -y -qq pipx
-    - python3 -m pip install pre-commit
-    - pre-commit run --all-files
+    - pip install poetry
+    - poetry install --with dev
   script:
-    - pre-commit run --all-files
+    - poetry run pre-commit run --all-files
 
 # 2. Updated Testing Job
 run-localization-test:

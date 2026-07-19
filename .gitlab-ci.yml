@@ -16,7 +16,8 @@ pre-commit-check:
   stage: linting
   before_script:
     - apt-get update -qq && apt-get install -y -qq pipx
-    - pipx install pre-commit
+    - pip install pre-commit
+    - pre-commit run --all-files
   script:
     - pre-commit run --all-files
 

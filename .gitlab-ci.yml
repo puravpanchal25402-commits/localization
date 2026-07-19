@@ -26,7 +26,7 @@ run-localization-test:
     - source .venv/bin/activate
   script:
     - echo "Running core localization component test..."
-    - poetry run pytest test/test_localisation.py
+    - poetry run pytest --cov=localisation --cov-report=term-missing test/test_localisation.py
   artifacts:
     # This saves the job results so you can see them later
     reports:

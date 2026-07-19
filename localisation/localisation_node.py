@@ -14,7 +14,7 @@ from nav_msgs.msg import Odometry
 class SwachhbotLocalisation(Node):
     """ROS2 node responsible for robot localization.
 
-    The node subscribes to tracking systems and encoder information and 
+    The node subscribes to tracking systems and encoder information and
     periodically publishes the vehicle state.
 
     Attributes:
@@ -50,9 +50,7 @@ class SwachhbotLocalisation(Node):
 
         # ---------- Publishers ----------
         self.localisation_pub = self.create_publisher(
-            Odometry, 
-            "/localization/vehicle_state", 
-            10
+            Odometry, "/localization/vehicle_state", 10
         )
 
         # ---------- Internal States ----------
@@ -64,9 +62,7 @@ class SwachhbotLocalisation(Node):
         self.counter_: int = 0
         self.frequency_: float = 0.05  # Executes at 20 Hz
 
-        self.get_logger().info(
-            f"Publishing every {self.frequency_} second(s)."
-        )
+        self.get_logger().info(f"Publishing every {self.frequency_} second(s).")
 
         self.timer_ = self.create_timer(
             self.frequency_,
@@ -86,7 +82,7 @@ class SwachhbotLocalisation(Node):
             # Safely extract x and y positions from the tracking frame array
             self.current_x = msg.rigidbodies[0].pose.position.x
             self.current_y = msg.rigidbodies[0].pose.position.y
-            
+
         self.get_logger().info(
             f"Received /pose_modelcars -> X: {self.current_x:.2f}, Y: {self.current_y:.2f}"
         )
@@ -98,7 +94,9 @@ class SwachhbotLocalisation(Node):
             msg: Message containing vehicle speed and steering data.
         """
         self.current_velocity = msg.speed
-        self.get_logger().info(f"Received /ackermann_drive -> Speed: {self.current_velocity:.2f}")
+        self.get_logger().info(
+            f"Received /ackermann_drive -> Speed: {self.current_velocity:.2f}"
+        )
 
     def timerCallback(self) -> None:
         """Publish the current localized robot state.
@@ -107,7 +105,7 @@ class SwachhbotLocalisation(Node):
         It aggregates tracking inputs and publishes the calculated Odometry state.
         """
         state_msg = Odometry()
-        
+
         # Populate header metadata
         state_msg.header.stamp = self.get_clock().now().to_msg()
         state_msg.header.frame_id = "map"

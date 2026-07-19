@@ -11,9 +11,9 @@ from collections.abc import Generator
 import pytest
 import rclpy
 from rclpy.node import Node
-from ackermann_msgs.msg import AckermannDrive    # Synchronized with encoder type
-from mocap4r2_msgs.msg import RigidBodies, RigidBody # Tracked object types
-from nav_msgs.msg import Odometry                 # Final output type
+from ackermann_msgs.msg import AckermannDrive  # Synchronized with encoder type
+from mocap4r2_msgs.msg import RigidBodies, RigidBody  # Tracked object types
+from nav_msgs.msg import Odometry  # Final output type
 
 from localisation.localisation_node import SwachhbotLocalisation
 
@@ -64,7 +64,7 @@ def test_optitrack_callback_with_valid_data(node: SwachhbotLocalisation) -> None
     mock_msg.rigidbodies = [body]
 
     node.optitrack_callback(mock_msg)
-    
+
     assert node.current_x == 1.5
     assert node.current_y == 2.5
 
@@ -72,23 +72,25 @@ def test_optitrack_callback_with_valid_data(node: SwachhbotLocalisation) -> None
 def test_encoder_callback_with_valid_value(node: SwachhbotLocalisation) -> None:
     """Verify that the wheel encoder callback accepts an AckermannDrive message."""
     mock_msg = AckermannDrive()
-    mock_msg.speed = 0.5  
-    
+    mock_msg.speed = 0.5
+
     node.encoder_callback(mock_msg)
-    
+
     assert node.current_velocity == 0.5
 
 
-def test_timer_callback_publishes_localization_topic(node: SwachhbotLocalisation) -> None:
+def test_timer_callback_publishes_localization_topic(
+    node: SwachhbotLocalisation,
+) -> None:
     """Verify that the internal update cycle publishes the calculated pose."""
     published_messages: dict[str, list[Odometry]] = {
         "localized_pose": [],
     }
 
     # Intercept the exact publisher call attribute
-    node.localisation_pub.publish = (
-        lambda msg: published_messages["localized_pose"].append(msg)
-    )
+    node.localisation_pub.publish = lambda msg: published_messages[
+        "localized_pose"
+    ].append(msg)
 
     node.timerCallback()
 
@@ -99,7 +101,7 @@ def test_optitrack_input_gives_localized_pose_output() -> None:
     """Verify that publishing input data results in a calculated output pose."""
     localization_node = SwachhbotLocalisation()
     helper_node = Node("test_helper_node")
-    
+
     # Setup matching publishers and subscribers using real system topic strings
     optitrack_pub = helper_node.create_publisher(
         RigidBodies,
@@ -124,7 +126,7 @@ def test_optitrack_input_gives_localized_pose_output() -> None:
     body.pose.position.x = 2.0
     body.pose.position.y = 3.0
     mock_msg.rigidbodies = [body]
-    
+
     optitrack_pub.publish(mock_msg)
 
     timeout = time.time() + 3.0

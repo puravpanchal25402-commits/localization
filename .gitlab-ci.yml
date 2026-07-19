@@ -27,3 +27,9 @@ run-localization-test:
   script:
     - echo "Running core localization component test..."
     - poetry run pytest test/test_localisation.py
+  artifacts:
+    # This saves the job results so you can see them later
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml

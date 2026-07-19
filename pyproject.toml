@@ -3,7 +3,7 @@ name = "localisation"
 version = "0.1.0"
 description = "This is a localisation pkg, It shares the position data (x,y) to downstream pkgs"
 authors = [
-    {name = "prajeeth.gunasekaran@hs-coburg.de"}
+    {name = "Prajeeth Gunasekaran", email = "prajeeth.gunasekaran@hs-coburg.de"}
 ]
 license = "Apache-2.0"
 requires-python = ">=3.10,<4.0"
@@ -29,3 +29,19 @@ dev = [
     "isort (>=8.0.1,<9.0.0)",
     "mypy (>=2.3.0,<3.0.0)"
 ]
+
+[tool.mypy]
+ignore_missing_imports = true
+
+# Specifically ignore ROS 2 packages that don't have type stubs
+[[tool.mypy.overrides]]
+module = [
+    "rclpy.*",
+    "ackermann_msgs.*",
+    "mocap4r2_msgs.*",
+    "nav_msgs.*",
+    "ament_pep257.*",
+    "ament_flake8.*",
+    "ament_copyright.*"
+]
+ignore_missing_imports = true

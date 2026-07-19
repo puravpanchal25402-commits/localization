@@ -1,43 +1,17 @@
 image: ros:jazzy
 
-# 1. Global variables
-variables:
-  PRE_COMMIT_HOME: ${CI_PROJECT_DIR}/.pre-commit-cache
-
-# 2. Global cache
 cache:
   key:
     files:
       - poetry.lock
-      - .pre-commit-config.yaml
   paths:
     - .venv/
-    - .pre-commit-cache/
 
-# 3. Stage order
 stages:
-  - lint
-  - test
-
-# Linting job (pure Python -- doesn't need rclpy, so a plain image is fine)
-lint-with-pre-commit:
-  stage: lint
-  image: python:3.12
-  before_script:
-    - pip install --upgrade pip poetry
-    - poetry config virtualenvs.in-project true
-    - poetry install
-  script:
-    - echo "Fetching the default branch so Git can compare the changes..."
-    - git fetch origin $CI_DEFAULT_BRANCH
-    - echo "Running pre-commit only on files changed against $CI_DEFAULT_BRANCH..."
-    - poetry run pre-commit run --from-ref origin/$CI_DEFAULT_BRANCH --to-ref HEAD --show-diff-on-failure
-
-# Testing job (needs rclpy -> must run inside a ROS image)
-test-with-poetry:
-  stage: test
-  image: ros:jazzy
-
+  - component-test
+  
+python-component-test:
+  stage: component-test
   before_script:
     - apt-get update -qq && apt-get install -y -qq pipx python-is-python3
     - pipx install poetry
@@ -45,15 +19,22 @@ test-with-poetry:
     - poetry config virtualenvs.in-project true
     - poetry install
     - source .venv/bin/activate
+  script:
+    - echo "Running core localization component tests..."
+    # Matches your exact folder name and file name
+    - poetry run pytest test/test_localisation.py
 
+ros-component-test:
+  stage: component-test
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq pipx python-is-python3
+    - pipx install poetry
+    - export PATH="/root/.local/bin:$PATH"
+    - poetry config virtualenvs.in-project true
+    - poetry install
+    - source .venv/bin/activate
   script:
     - source /opt/ros/jazzy/setup.bash
-    - echo "Starting Localization Module..."
-    # Launches your localization node executable in the background
-    - poetry run localisation_node &
-    - sleep 5
-    - echo "Running pytest..."
-    # Plain pytest automatically finds your test/test_localisation.py file
-    - poetry run pytest
-    # Clean up the background node process safely
-    - pkill -f localisation_node || true
+    - echo "Running ROS 2 package compliance and lint tests..."
+    # Runs the automatic ROS 2 code checks that require a sourced environment
+    - poetry run pytest test/test_copyright.py test/test_flake8.py test/test_pep257.py

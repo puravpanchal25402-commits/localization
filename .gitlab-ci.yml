@@ -17,10 +17,11 @@ stages:
 pre-commit-check:
   stage: linting
   before_script:
-    - apt-get update -qq
-    - apt-get install -y -qq python3-pip
-    - python3 -m pip install --upgrade pip
-    - python3 -m pip install poetry
+    - apt-get update -qq && apt-get install -y -qq curl
+    - curl -sSL https://install.python-poetry.org | python3 -
+    - export PATH="/root/.local/bin:$PATH"
+    - poetry config virtualenvs.in-project true
+    - poetry install --with dev
   script:
     - poetry run pre-commit run --all-files
 

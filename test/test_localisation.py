@@ -88,7 +88,7 @@ def test_timer_callback_publishes_localization_topic(
     }
 
     # Intercept the exact publisher call attribute
-    node.localisation_pub.publish = lambda msg: published_messages[
+    node.localisation_pub.publish = lambda msg: published_messages[ # type: ignore[method-assign]
         "localized_pose"
     ].append(msg)
 

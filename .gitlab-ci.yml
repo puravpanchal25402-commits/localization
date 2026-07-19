@@ -14,12 +14,17 @@ stages:
 run-localization-test:
   stage: component-test
   before_script:
-    - apt-get update -qq && apt-get install -y -qq pipx python-is-python3
+before_script:
+    - apt-get update -qq && apt-get install -y -qq pipx python-is-python3 python3-rosdep
+    - rosdep init || true
+    - rosdep update
+    # This command reads your package.xml and installs the three packages above automatically
+    - rosdep install --from-paths . --ignore-src -r -y
     - pipx install poetry
     - export PATH="/root/.local/bin:$PATH"
     - poetry config virtualenvs.in-project true
     - poetry install
     - source .venv/bin/activate
-  script:
+script:
     - echo "Running core localization component test..."
     - poetry run pytest test/test_localisation.py

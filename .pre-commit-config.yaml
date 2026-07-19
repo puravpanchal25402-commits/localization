@@ -1,0 +1,37 @@
+# .pre-commit-config.yaml
+
+repos:
+  - repo: local
+    hooks:
+      # 1. Sorting (isort)
+      - id: isort
+        name: isort
+        entry: poetry run isort
+        language: system
+        types: [python]
+        pass_filenames: true
+
+      # 2. Linting (Ruff)
+      - id: ruff
+        name: ruff
+        entry: poetry run ruff check --fix
+        language: system
+        types: [python]
+        pass_filenames: true 
+        
+      # 3. Type Checking (MyPy) - pass_filenames: false is recommended
+      - id: mypy
+        name: mypy
+        entry: poetry run mypy .
+        language: system
+        types: [python]
+        pass_filenames: false 
+
+      # 4. Poetry Consistency Check
+      - id: poetry-check
+        name: poetry-check
+        entry: poetry check
+        language: system
+        files: ^pyproject.toml$
+        pass_filenames: false
+        

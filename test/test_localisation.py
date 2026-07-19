@@ -10,10 +10,10 @@ from collections.abc import Generator
 
 import pytest
 import rclpy
-from rclpy.node import Node
 from ackermann_msgs.msg import AckermannDrive  # Synchronized with encoder type
 from mocap4r2_msgs.msg import RigidBodies, RigidBody  # Tracked object types
 from nav_msgs.msg import Odometry  # Final output type
+from rclpy.node import Node
 
 from localisation.localisation_node import SwachhbotLocalisation
 

@@ -8,27 +8,36 @@ cache:
     - .venv/
 
 stages:
+  - linting
   - component-test
-  
-# Just one job: Run your core localization component test
+
+# 1. New Job for Grade B requirement
+pre-commit-check:
+  stage: linting
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq pipx
+    - pipx install pre-commit
+  script:
+    - pre-commit run --all-files
+
+# 2. Updated Testing Job
 run-localization-test:
   stage: component-test
   before_script:
     - apt-get update -qq && apt-get install -y -qq pipx python-is-python3 python3-rosdep
     - rosdep init || true
     - rosdep update
-    # This command reads your package.xml and installs the three packages above automatically
     - rosdep install --from-paths . --ignore-src -r -y
     - pipx install poetry
     - export PATH="/root/.local/bin:$PATH"
     - poetry config virtualenvs.in-project true
-    - poetry install
+    - poetry install --with dev
     - source .venv/bin/activate
   script:
-    - echo "Running core localization component test..."
-    - poetry run pytest --cov=localisation --cov-report=term-missing test/test_localisation.py
+    - echo "Running core localization component test with coverage..."
+    # Note the added --cov-report=xml:coverage.xml so artifacts can find the file
+    - poetry run pytest --cov=localisation --cov-report=term-missing --cov-report=xml:coverage.xml test/test_localisation.py
   artifacts:
-    # This saves the job results so you can see them later
     reports:
       coverage_report:
         coverage_format: cobertura

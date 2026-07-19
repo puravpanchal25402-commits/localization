@@ -13,16 +13,18 @@ stages:
   - linting
   - component-test
 
-# 1. New Job for Grade B requirement
+# 1. Pre-commit-check
 pre-commit-check:
   stage: linting
   before_script:
-    - pip install poetry
-    - poetry install --with dev
+    - apt-get update -qq
+    - apt-get install -y -qq python3-pip
+    - python3 -m pip install --upgrade pip
+    - python3 -m pip install poetry
   script:
     - poetry run pre-commit run --all-files
 
-# 2. Updated Testing Job
+# 2. component tetsing
 run-localization-test:
   stage: component-test
   before_script:

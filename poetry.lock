@@ -158,5 +158,5 @@ numpy = ">=1.15"
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.10,<3.11"
-content-hash = "a3e5a2d21bb18c2ccfc8a4ae975fad0193c5ae440bfbe9d64a057ee08b138f99"
+python-versions = ">=3.10,<4.0"
+content-hash = "96306b9672f9e5bfb4bbd4a03d087584249bc3a61f34c8beb2c436962685794f"

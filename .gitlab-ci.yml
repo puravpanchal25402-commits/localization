@@ -16,7 +16,7 @@ pre-commit-check:
   stage: linting
   before_script:
     - apt-get update -qq && apt-get install -y -qq pipx
-    - pip install pre-commit
+    - python3 -m pip install pre-commit
     - pre-commit run --all-files
   script:
     - pre-commit run --all-files

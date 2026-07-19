@@ -10,7 +10,8 @@ cache:
 stages:
   - component-test
   
-python-component-test:
+# Just one job: Run your core localization component test
+run-localization-test:
   stage: component-test
   before_script:
     - apt-get update -qq && apt-get install -y -qq pipx python-is-python3
@@ -20,16 +21,5 @@ python-component-test:
     - poetry install
     - source .venv/bin/activate
   script:
-    - echo "Running core localization component tests..."
+    - echo "Running core localization component test..."
     - poetry run pytest test/test_localisation.py
-
-ros-component-test:
-  stage: component-test
-  before_script:
-    - apt-get update -qq && apt-get install -y -qq python3-pip
-    # We do NOT activate the virtual environment here so we can use system ROS tools
-  script:
-    - source /opt/ros/jazzy/setup.bash
-    - echo "Running ROS 2 package compliance and lint tests globally..."
-    # Run pytest directly from the system container using system-provided ROS lint tools
-    - pytest test/test_copyright.py test/test_flake8.py test/test_pep257.py

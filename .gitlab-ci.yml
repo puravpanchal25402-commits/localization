@@ -21,20 +21,15 @@ python-component-test:
     - source .venv/bin/activate
   script:
     - echo "Running core localization component tests..."
-    # Matches your exact folder name and file name
     - poetry run pytest test/test_localisation.py
 
 ros-component-test:
   stage: component-test
   before_script:
-    - apt-get update -qq && apt-get install -y -qq pipx python-is-python3
-    - pipx install poetry
-    - export PATH="/root/.local/bin:$PATH"
-    - poetry config virtualenvs.in-project true
-    - poetry install
-    - source .venv/bin/activate
+    - apt-get update -qq && apt-get install -y -qq python3-pip
+    # We do NOT activate the virtual environment here so we can use system ROS tools
   script:
     - source /opt/ros/jazzy/setup.bash
-    - echo "Running ROS 2 package compliance and lint tests..."
-    # Runs the automatic ROS 2 code checks that require a sourced environment
-    - poetry run pytest test/test_copyright.py test/test_flake8.py test/test_pep257.py
+    - echo "Running ROS 2 package compliance and lint tests globally..."
+    # Run pytest directly from the system container using system-provided ROS lint tools
+    - pytest test/test_copyright.py test/test_flake8.py test/test_pep257.py

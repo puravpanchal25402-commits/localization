@@ -50,7 +50,7 @@ class SwachhbotLocalisation(Node):
 
         # ---------- Publishers ----------
         self.localisation_pub = self.create_publisher(
-            Odometry, "/localization/vehicle_state", 10
+            Odometry, "/vehicle_state", 10
         )
 
         # ---------- Internal States ----------

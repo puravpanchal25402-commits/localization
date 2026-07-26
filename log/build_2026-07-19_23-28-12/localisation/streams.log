@@ -1,0 +1,25 @@
+[1.949s] Invoking command in '/home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization': PYTHONPATH=/home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base build/localisation build --build-base /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build install --record /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/install.log --install-scripts $base/lib/localisation --single-version-externally-managed install_data
+[2.376s] running egg_info
+[2.381s] writing build/localisation/localisation.egg-info/PKG-INFO
+[2.381s] writing dependency_links to build/localisation/localisation.egg-info/dependency_links.txt
+[2.382s] writing entry points to build/localisation/localisation.egg-info/entry_points.txt
+[2.382s] writing requirements to build/localisation/localisation.egg-info/requires.txt
+[2.382s] writing top-level names to build/localisation/localisation.egg-info/top_level.txt
+[2.384s] reading manifest file 'build/localisation/localisation.egg-info/SOURCES.txt'
+[2.386s] adding license file 'LICENSE'
+[2.387s] writing manifest file 'build/localisation/localisation.egg-info/SOURCES.txt'
+[2.387s] running build
+[2.388s] running build_py
+[2.388s] copying localisation/localisation_node.py -> /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib/localisation
+[2.388s] running install
+[2.389s] running install_lib
+[2.390s] copying /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib/localisation/localisation_node.py -> /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/localisation
+[2.391s] byte-compiling /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/localisation/localisation_node.py to localisation_node.cpython-310.pyc
+[2.393s] running install_data
+[2.393s] running install_egg_info
+[2.395s] removing '/home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/localisation-0.0.0-py3.10.egg-info' (and everything under it)
+[2.396s] Copying build/localisation/localisation.egg-info to /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/localisation-0.0.0-py3.10.egg-info
+[2.398s] running install_scripts
+[2.427s] Installing localisation_node script to /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/localisation
+[2.449s] writing list of installed files to '/home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/install.log'
+[2.603s] Invoked command in '/home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization' returned '0': PYTHONPATH=/home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base build/localisation build --build-base /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build install --record /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/install.log --install-scripts $base/lib/localisation --single-version-externally-managed install_data

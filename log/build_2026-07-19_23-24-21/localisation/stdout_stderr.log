@@ -1,0 +1,44 @@
+running egg_info
+creating build/localisation/localisation.egg-info
+writing build/localisation/localisation.egg-info/PKG-INFO
+writing dependency_links to build/localisation/localisation.egg-info/dependency_links.txt
+writing entry points to build/localisation/localisation.egg-info/entry_points.txt
+writing requirements to build/localisation/localisation.egg-info/requires.txt
+writing top-level names to build/localisation/localisation.egg-info/top_level.txt
+writing manifest file 'build/localisation/localisation.egg-info/SOURCES.txt'
+reading manifest file 'build/localisation/localisation.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'build/localisation/localisation.egg-info/SOURCES.txt'
+running build
+running build_py
+creating /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build
+creating /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib
+creating /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib/localisation
+copying localisation/__init__.py -> /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib/localisation
+copying localisation/localisation_node.py -> /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib/localisation
+creating /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib/src
+copying src/__init__.py -> /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib/src
+copying src/utils.py -> /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib/src
+running install
+running install_lib
+creating /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/localisation
+copying /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib/localisation/__init__.py -> /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/localisation
+copying /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib/localisation/localisation_node.py -> /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/localisation
+creating /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/src
+copying /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib/src/__init__.py -> /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/src
+copying /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/build/lib/src/utils.py -> /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/src
+byte-compiling /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/localisation/__init__.py to __init__.cpython-310.pyc
+byte-compiling /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/localisation/localisation_node.py to localisation_node.cpython-310.pyc
+byte-compiling /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/src/__init__.py to __init__.cpython-310.pyc
+byte-compiling /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/src/utils.py to utils.cpython-310.pyc
+running install_data
+creating /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/share/ament_index
+creating /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/share/ament_index/resource_index
+creating /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/share/ament_index/resource_index/packages
+copying resource/localisation -> /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/share/ament_index/resource_index/packages
+copying package.xml -> /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/share/localisation
+running install_egg_info
+Copying build/localisation/localisation.egg-info to /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/python3.10/site-packages/localisation-0.0.0-py3.10.egg-info
+running install_scripts
+Installing localisation_node script to /home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/install/localisation/lib/localisation
+writing list of installed files to '/home/prajeeth/team_Swachhbot_ws/src/swachhbot_localization/build/localisation/install.log'

@@ -1,39 +1,73 @@
 # SwachhBot Localization Module
 
-📝 Overview
+The **Localization Module** for the **SwachhBot** project is a ROS 2 package responsible for estimating the robot's pose and state. It fuses data from the **OptiTrack motion capture system** (vehicle position) and **wheel encoder velocity** measurements to provide accurate real-time localization information for downstream navigation and decision-making modules.
 
-This repository contains the Localization Module for the SwachhBot project. The Localization Module is a ROS 2 node responsible for estimating the robot's pose and state. It fuses data from the OptiTrack system (vehicle position x & y) and wheel encoders (velocity) to provide accurate real-time localization data for downstream navigation and decision-making modules.
 ---
 
-📦 Dependency Management
-This project uses Poetry for dependency management to ensure reproducible environments across different systems.
+## 📖 Overview
 
-🚀 Quick Start
+The localization node combines measurements from:
 
-1.  Prerequisites
-ROS 2: Jazzy.
-Python: 3.12.
-Poetry: For dependency management.
+- **OptiTrack System** – Provides the robot's ground-truth position (`x`, `y`).
+- **Wheel Encoders** – Provide vehicle velocity information.
 
-2.  Installation
-Clone the repository into your workspace.
+The estimated robot state is published as a ROS 2 Odometry message for use by other modules in the SwachhBot system.
 
-Install dependencies using Poetry:
-Bash
-poetry install
+---
 
-Activate the environment:
-Bash
-source .venv/bin/activate
+## 📦 Dependency Management
 
-▶️ Running the Node
-You can run the localization node directly using ROS 2 commands:
-Bash
-ros2 run localisation localisation_node
+This project uses **Poetry** for dependency management, ensuring reproducible development environments across different systems.
 
-## Project layout
+---
 
+## 🚀 Quick Start
+
+### Prerequisites
+
+Before running the project, ensure the following are installed:
+
+- ROS 2 Jazzy
+- Python 3.12
+- Poetry
+
+---
+
+## 🔧 Installation
+
+Clone the repository into your ROS 2 workspace:
+
+```bash
+git clone <repository_url>
 ```
+
+Install the project dependencies:
+
+```bash
+poetry install
+```
+
+Activate the Poetry virtual environment:
+
+```bash
+source .venv/bin/activate
+```
+
+---
+
+## ▶️ Running the Localization Node
+
+Run the localization node using:
+
+```bash
+ros2 run localisation localisation_node
+```
+
+---
+
+## 📁 Project Layout
+
+```text
 swachhbot_Localization/
 ├── localisation/               # Source code
 │   ├── __init__.py
@@ -41,36 +75,67 @@ swachhbot_Localization/
 ├── test/                       # Unit and integration tests
 │   ├── conftest.py
 │   └── test_localisation.py
-├── resource/                   # ROS2 package resources
+├── resource/                   # ROS 2 package resources
 ├── pyproject.toml              # Poetry configuration
 ├── poetry.lock                 # Locked dependencies
-├── package.xml                 # ROS2 manifest
+├── package.xml                 # ROS 2 package manifest
 ├── setup.py                    # Package setup
 └── .gitlab-ci.yml              # GitLab CI pipeline
 ```
-📡 ROS 2 Interface
-Subscribed Topics
-Topic                           Message Type                                     Description
-/pose_modelcars                 mocap_msgs/RigidBodies.msg                       Ground truth position (x, y) from OptiTrack
-/ackermann_drive                ackermann_msgs/msg/AckermannDrive.msg            Velocity input from wheel encoders
 
-Published Topics
-Topic                           Message Type                                     Description
-/localization/vehicle_state     nav_msgs/msg/Odometry.msg                        Current estimated pose of the robot
+---
 
-🧪 Testing
-The project includes a robust testing suite to ensure code quality and compliance. You can run the tests using pytest:
-Bash
-# Run all tests (localisation, flake8, pep257, copyright)
+## 📡 ROS 2 Interface
+
+### Subscribed Topics
+
+| Topic | Message Type | Description |
+|-------|--------------|-------------|
+| `/pose_modelcars` | `mocap_msgs/RigidBodies.msg` | Ground-truth vehicle position (`x`, `y`) from the OptiTrack system |
+| `/ackermann_drive` | `ackermann_msgs/msg/AckermannDrive.msg` | Vehicle velocity input from wheel encoders |
+
+### Published Topics
+
+| Topic | Message Type | Description |
+|-------|--------------|-------------|
+| `/localization/vehicle_state` | `nav_msgs/msg/Odometry.msg` | Estimated vehicle pose and state |
+
+---
+
+## 🧪 Testing
+
+Run the complete test suite using:
+
+```bash
 poetry run pytest
+```
 
-✅ Code Quality & CI/CD
+The test suite includes:
 
-CI/CD: The project uses GitLab CI pipelines defined in .gitlab-ci.yml.
-Linting: This project enforces strict coding standards using flake8 and pep257 (docstring conventions).
+- Unit tests
+- Integration tests
+- flake8 checks
+- pep257 documentation checks
+- Copyright checks
 
-👨‍💻 Authors
-Prajeeth
+---
 
-📄 License
-This project is part of the SwachhBot academic project. Refer to course or project documentation for licensing information.
+## ✅ Code Quality & CI/CD
+
+This project follows standard Python and ROS 2 development practices.
+
+- **CI/CD:** Automated GitLab CI pipelines (`.gitlab-ci.yml`)
+- **Linting:** `flake8`
+- **Documentation Style:** `pep257`
+
+---
+
+## 👨‍💻 Author
+
+**Prajeeth**
+
+---
+
+## 📄 License
+
+This project is developed as part of the **SwachhBot academic project**. Refer to the associated course or project documentation for licensing information.

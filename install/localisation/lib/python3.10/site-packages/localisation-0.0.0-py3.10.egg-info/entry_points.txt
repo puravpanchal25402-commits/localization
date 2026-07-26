@@ -1,3 +1,0 @@
-[console_scripts]
-localisation_node = localisation.localisation_node:main
-

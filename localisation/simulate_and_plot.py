@@ -6,11 +6,10 @@
 3. Merge both sensors in time order and run the EKF.
 4. Compare the estimate with the ground truth: RMSE and error vs. +-3 sigma.
 """
-import numpy as np
 import matplotlib.pyplot as plt
-
-from ekf_math import (run_filter, wrap, r_optitrack, r_encoder,
-                      OPTI_RATE, ENC_RATE)
+import numpy as np
+from ekf_math import (ENC_RATE, OPTI_RATE, r_encoder, r_optitrack, run_filter,
+                      wrap)
 
 rng = np.random.default_rng(42)          # fixed seed: same result every run
 
@@ -34,7 +33,7 @@ route.append((2.0, 0.0, 0.0))                                   # stop at the en
 # Start point and heading (robot at rest, facing -x like the START POINT in the map)
 x, y, theta, v, w = 3.0, 0.5, np.pi, 0.0, 0.0
 
-truth = []                               # rows: t, x, y, theta, v, omega
+truth_rows = []                               # rows: t, x, y, theta, v, omega
 t = 0.0
 for duration, v_cmd, w_cmd in route:
     for _ in range(int(round(duration * SIM_RATE))):
@@ -48,9 +47,9 @@ for duration, v_cmd, w_cmd in route:
         y += v * np.sin(theta) * DT
         theta = wrap(theta + w * DT)
         t += DT
-        truth.append((t, x, y, theta, v, w))
+        truth_rows.append((t, x, y, theta, v, w))
 
-truth = np.array(truth)
+truth = np.array(truth_rows)
 n_steps = len(truth)
 
 # ---------------------------------------------------------------
@@ -63,7 +62,7 @@ enc_every = int(SIM_RATE / ENC_RATE)     # every 12th step -> 50 Hz
 
 measurements = []
 for i in range(n_steps):
-    t_i, x_i, y_i, th_i, v_i, _ = truth[i]
+    t_i, x_i, y_i, th_i, v_i, _omega_i = truth[i]
     if i % opti_every == 0:
         x_m = x_i + rng.normal(0, sig_x)
         y_m = y_i + rng.normal(0, sig_y)

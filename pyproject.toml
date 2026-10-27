@@ -11,7 +11,8 @@ dependencies = [
     "pyproj (==3.6.1)",
     "numpy (==1.26.4)",
     "scipy (==1.11.4)",
-    "transforms3d (==0.4.2)"
+    "transforms3d (==0.4.2)",
+    "filterpy (>=2.0.0,<3.0.0)"
 ]
 
 

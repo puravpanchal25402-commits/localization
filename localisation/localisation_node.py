@@ -65,7 +65,7 @@ class SwachhbotLocalisation(Node):
 
         self.encoder_sub = self.create_subscription(
             AckermannDrive,
-            "/ackermann_drive",
+            "/ackermann_drive_feedback",
             self.encoder_callback,
             10,
         )
@@ -160,7 +160,7 @@ class SwachhbotLocalisation(Node):
         self.ekf.update_encoder(msg.speed)
 
         self.get_logger().debug(
-            f"Received /ackermann_drive -> Speed: {self.current_velocity:.2f}"
+            f"Received /ackermann_drive_feedback -> Speed: {self.current_velocity:.2f}"
         )
 
     def timerCallback(self) -> None:

@@ -2,8 +2,8 @@ import numpy as np
 from filterpy.kalman import ExtendedKalmanFilter
 
 #constants 
-sigma_a = 0.1  #m/s^2 random linear acceleration
-sigma_alpha = 1.0  #rad/s^2 random angular acceleration
+sigma_a = 0.1  #m/s^2/sqrt(Hz) random linear acceleration (noise density)
+sigma_alpha = 0.5  #rad/s^2/sqrt(Hz) random angular acceleration (noise density)
 r_optitrack = np.diag([0.01**2, 0.01**2, 0.02**2])  # sigma_x, sigma_y, sigma_theta
 r_encoder = np.array([[0.02**2]])  #  sigma_v
  
@@ -40,7 +40,7 @@ def motion_model(x: np.ndarray, dt: float) -> np.ndarray:
         wrap(theta_prev + w_prev * dt),              #theta_k
         v_prev,                                      #v_k
         w_prev,                                      #w_k
-    ])  
+    ]) 
 
 def jacobian_matrix(x: np.ndarray, dt: float) -> np.ndarray:
     """Compute the Jacobian matrix of the motion model."""
@@ -54,14 +54,10 @@ def jacobian_matrix(x: np.ndarray, dt: float) -> np.ndarray:
     ])
 
 def process_noise_covariance(x: np.ndarray, dt: float) -> np.ndarray:
-    """Compute the process noise covariance matrix Q."""
-    theta = x[2]  
-    G = np.array([[0.5 * dt**2 * np.cos(theta), 0],
-                  [0.5 * dt**2 * np.sin(theta), 0],
-                  [0, 0.5 * dt**2],
-                  [dt, 0],
-                  [0, dt]])
-    return G @ np.diag([sigma_a**2, sigma_alpha**2]) @ G.T
+    """Compute the process noise covariance matrix Q_k = Phi * Q_c * Phi^T * dt."""
+    Phi = jacobian_matrix(x, dt)
+    q_c = np.diag([0.0, 0.0, 0.0, sigma_a**2, sigma_alpha**2])  # noise on v and omega
+    return Phi @ q_c @ Phi.T * dt
 
 
 class SwachhBotEKF:

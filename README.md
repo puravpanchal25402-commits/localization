@@ -92,7 +92,7 @@ swachhbot_Localization/
 | Topic | Message Type | Description |
 |-------|--------------|-------------|
 | `/pose_modelcars` | `mocap_msgs/RigidBodies.msg` | Ground-truth vehicle position (`x`, `y`) from the OptiTrack system |
-| `/ackermann_drive` | `ackermann_msgs/msg/AckermannDrive.msg` | Vehicle velocity input from wheel encoders |
+| `/ackermann_drive_feedback` | `ackermann_msgs/msg/AckermannDrive.msg` | Vehicle velocity input from wheel encoders |
 
 ### Published Topics
 

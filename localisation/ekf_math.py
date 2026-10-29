@@ -1,46 +1,50 @@
 import numpy as np
 from filterpy.kalman import ExtendedKalmanFilter
 
-#constants 
-sigma_a = 0.1  #m/s^2/sqrt(Hz) random linear acceleration (noise density)
-sigma_alpha = 0.5  #rad/s^2/sqrt(Hz) random angular acceleration (noise density)
+# constants
+sigma_a = 0.1  # m/s^2/sqrt(Hz) random linear acceleration (noise density)
+sigma_alpha = 0.5  # rad/s^2/sqrt(Hz) random angular acceleration (noise density)
 r_optitrack = np.diag([0.01**2, 0.01**2, 0.02**2])  # sigma_x, sigma_y, sigma_theta
-r_encoder = np.array([[0.02**2]])  #  sigma_v
- 
+r_encoder = np.array([[0.02**2]])  # sigma_v
+
 # Initial state covariance matrix
 p0 = np.diag([0.04**2, 0.04**2, 0.04**2, 0.4**2, 0.4**2])  # x, y, theta, v, w
 
-#sensors rates in HZ
+# sensors rates in HZ
 ENC_RATE = 50.0
 OPTI_RATE = 120.0
 
 # observation matrices H
-h_optitrack = np.array([[1, 0, 0, 0, 0],              #X_position
-                        [0, 1, 0, 0, 0],              #Y_position
-                        [0, 0, 1, 0, 0]], dtype=float)#heading angle
- # theta is wrapped to [-pi, pi] in the update step
+h_optitrack = np.array([[1, 0, 0, 0, 0],                # X_position
+                        [0, 1, 0, 0, 0],                # Y_position
+                        [0, 0, 1, 0, 0]], dtype=float)  # heading angle
+# theta is wrapped to [-pi, pi] in the update step
 
-h_encoder = np.array([[0, 0, 0, 1, 0]], dtype=float)  # velocity 
+h_encoder = np.array([[0, 0, 0, 1, 0]], dtype=float)  # velocity
+
 
 # Angle wrapping function
-def wrap(a :float) -> float:
+def wrap(a: float) -> float:
     """Wrap angle to [-pi, pi]."""
     return (a + np.pi) % (2 * np.pi) - np.pi
+
 
 def quat_to_yaw(qx: float, qy: float, qz: float, qw: float) -> float:
     """Convert quaternion to yaw angle."""
     return np.arctan2(2 * (qw * qz + qx * qy), 1 - 2 * (qy**2 + qz**2))
 
+
 def motion_model(x: np.ndarray, dt: float) -> np.ndarray:
-    """CTRV motion model f: predicts the next state based on the previous state and the time step dt."""
+    """CTRV motion model f: predict the next state from the previous state and dt."""
     x_prev, y_prev, theta_prev, v_prev, w_prev = x
     return np.array([
-        x_prev + v_prev * np.cos(theta_prev) * dt,   #x_k
-        y_prev + v_prev * np.sin(theta_prev) * dt,   #y_k
-        wrap(theta_prev + w_prev * dt),              #theta_k
-        v_prev,                                      #v_k
-        w_prev,                                      #w_k
-    ]) 
+        x_prev + v_prev * np.cos(theta_prev) * dt,   # x_k
+        y_prev + v_prev * np.sin(theta_prev) * dt,   # y_k
+        wrap(theta_prev + w_prev * dt),              # theta_k
+        v_prev,                                      # v_k
+        w_prev,                                      # w_k
+    ])
+
 
 def jacobian_matrix(x: np.ndarray, dt: float) -> np.ndarray:
     """Compute the Jacobian matrix of the motion model."""
@@ -52,6 +56,7 @@ def jacobian_matrix(x: np.ndarray, dt: float) -> np.ndarray:
         [0, 0, 0, 1, 0],
         [0, 0, 0, 0, 1]
     ])
+
 
 def process_noise_covariance(x: np.ndarray, dt: float) -> np.ndarray:
     """Compute the process noise covariance matrix Q_k = Phi * Q_c * Phi^T * dt."""
@@ -65,7 +70,6 @@ class SwachhBotEKF:
 
     State vector X = [x, y, theta, v, omega]
     """
-
 
     def __init__(self, X0):
         """Create the filter with initial state X0 and initial covariance P0."""
@@ -114,6 +118,7 @@ class SwachhBotEKF:
     def P(self) -> np.ndarray:
         """Current state covariance (5 x 5)."""
         return self.kf.P
+
 
 def run_filter(measurements):
     """Run the EKF over a list of measurements sorted by time.

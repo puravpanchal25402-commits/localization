@@ -27,8 +27,8 @@ This project uses **Poetry** for dependency management, ensuring reproducible de
 
 Before running the project, ensure the following are installed:
 
-- ROS 2 Jazzy
-- Python 3.12
+- ROS 2 Humble
+- Python 3.10
 - Poetry
 
 ---

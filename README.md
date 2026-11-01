@@ -27,8 +27,8 @@ This project uses **Poetry** for dependency management, ensuring reproducible de
 
 Before running the project, ensure the following are installed:
 
-- ROS 2 Jazzy
-- Python 3.12
+- ROS 2 Humble
+- Python 3.10
 - Poetry
 
 ---
@@ -92,7 +92,7 @@ swachhbot_Localization/
 | Topic | Message Type | Description |
 |-------|--------------|-------------|
 | `/pose_modelcars` | `mocap_msgs/RigidBodies.msg` | Ground-truth vehicle position (`x`, `y`) from the OptiTrack system |
-| `/ackermann_drive` | `ackermann_msgs/msg/AckermannDrive.msg` | Vehicle velocity input from wheel encoders |
+| `/ackermann_drive_feedback` | `ackermann_msgs/msg/AckermannDrive.msg` | Vehicle velocity input from wheel encoders |
 
 ### Published Topics
 

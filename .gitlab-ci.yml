@@ -1,4 +1,4 @@
-image: ros:jazzy
+image: ros:humble
 
 cache:
   key:
@@ -17,7 +17,7 @@ stages:
 pre-commit-check:
   stage: linting
   before_script:
-    - apt-get update -qq && apt-get install -y -qq curl
+    - apt-get update -qq && apt-get install -y -qq curl python3-venv
     - curl -sSL https://install.python-poetry.org | python3 -
     - export PATH="/root/.local/bin:$PATH"
     - poetry config virtualenvs.in-project true

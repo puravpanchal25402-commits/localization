@@ -11,7 +11,8 @@ dependencies = [
     "pyproj (==3.6.1)",
     "numpy (==1.26.4)",
     "scipy (==1.11.4)",
-    "transforms3d (==0.4.2)"
+    "transforms3d (==0.4.2)",
+    "filterpy (>=2.0.0,<3.0.0)"
 ]
 
 
@@ -27,11 +28,17 @@ dev = [
     "lark (>=1.3.1,<2.0.0)",
     "pytest-cov (>=7.1.0,<8.0.0)",
     "isort (>=8.0.1,<9.0.0)",
-    "mypy (>=2.3.0,<3.0.0)"
+    "mypy (>=2.3.0,<3.0.0)",
+    "matplotlib (<3.11)"
 ]
 
 [tool.mypy]
 ignore_missing_imports = true
+# colcon build outputs
+exclude = ["^build/", "^install/", "^log/"]
+
+[tool.isort]
+skip_gitignore = true
 
 # Specifically ignore ROS 2 packages that don't have type stubs
 [[tool.mypy.overrides]]

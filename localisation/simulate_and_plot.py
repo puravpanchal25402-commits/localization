@@ -1,8 +1,8 @@
 """Stage 1 - Simulation of the Swachh Bot EKF (Section 6 of the report).
 
 1. Generate a ground-truth path with straight sections and 90 deg turns.
-2. Create noisy sensor data from it: OptiTrack (x, y, quaternion) at 120 Hz,
-   wheel-encoder velocity at 50 Hz, with the noise R_OptiTrack and R_Encoder.
+2. Create noisy sensor data from it: OptiTrack (x, y, quaternion) at 30 Hz,
+   wheel-encoder velocity at 12 Hz, with the noise R_OptiTrack and R_Encoder.
 3. Merge both sensors in time order and run the EKF.
 4. Compare the estimate with the ground truth: RMSE and error vs. +-3 sigma.
 """
@@ -16,7 +16,7 @@ rng = np.random.default_rng(42)          # fixed seed: same result every run
 # ---------------------------------------------------------------
 # 1. Ground truth
 # ---------------------------------------------------------------
-SIM_RATE = 600.0                         # 600 Hz: both 120 Hz and 50 Hz fit exactly
+SIM_RATE = 600.0                         # 600 Hz: both 30 Hz and 12 Hz fit exactly
 DT = 1.0 / SIM_RATE
 V_CRUISE = 0.3                           # m/s   driving speed
 W_TURN = 0.5                             # rad/s turning rate in a 90 deg turn
@@ -57,8 +57,8 @@ n_steps = len(truth)
 # ---------------------------------------------------------------
 sig_x, sig_y, sig_th = np.sqrt(np.diag(r_optitrack))
 sig_v = np.sqrt(r_encoder[0, 0])
-opti_every = int(SIM_RATE / OPTI_RATE)   # every 5th step  -> 120 Hz
-enc_every = int(SIM_RATE / ENC_RATE)     # every 12th step -> 50 Hz
+opti_every = int(SIM_RATE / OPTI_RATE)   # every 20th step -> 30 Hz
+enc_every = int(SIM_RATE / ENC_RATE)     # every 50th step -> 12 Hz
 
 measurements = []
 for i in range(n_steps):

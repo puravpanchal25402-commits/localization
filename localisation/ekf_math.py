@@ -2,17 +2,17 @@ import numpy as np
 from filterpy.kalman import ExtendedKalmanFilter
 
 # constants
-sigma_a = 0.1  # m/s^2/sqrt(Hz) random linear acceleration (noise density)
-sigma_alpha = 0.5  # rad/s^2/sqrt(Hz) random angular acceleration (noise density)
-r_optitrack = np.diag([0.01**2, 0.01**2, 0.02**2])  # sigma_x, sigma_y, sigma_theta
-r_encoder = np.array([[0.02**2]])  # sigma_v
+sigma_a = 0.2  # m/s^2/sqrt(Hz) random linear acceleration (noise density)
+sigma_alpha = 0.3  # rad/s^2/sqrt(Hz) random angular acceleration (noise density)
+r_optitrack = np.diag([0.02**2, 0.02**2, 0.3**2])  # sigma_x, sigma_y, sigma_theta
+r_encoder = np.array([[0.05**2]])  # sigma_v
 
 # Initial state covariance matrix
 p0 = np.diag([0.04**2, 0.04**2, 0.04**2, 0.4**2, 0.4**2])  # x, y, theta, v, w
 
 # sensors rates in HZ
-ENC_RATE = 50.0
-OPTI_RATE = 120.0
+ENC_RATE = 12.0
+OPTI_RATE = 30.0
 
 # observation matrices H
 h_optitrack = np.array([[1, 0, 0, 0, 0],                # X_position

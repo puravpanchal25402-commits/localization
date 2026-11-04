@@ -59,6 +59,7 @@ def test_optitrack_callback_with_valid_data(node: SwachhbotLocalisation) -> None
     """Verify that the OptiTrack subscriber callback accepts a position message."""
     mock_msg = RigidBodies()
     body = RigidBody()
+    body.rigid_body_name = "5"
     body.pose.position.x = 1.5
     body.pose.position.y = 2.5
     mock_msg.rigidbodies = [body]
@@ -123,6 +124,7 @@ def test_optitrack_input_gives_localized_pose_output() -> None:
     # Publish mock message containing valid framework items
     mock_msg = RigidBodies()
     body = RigidBody()
+    body.rigid_body_name = "5"
     body.pose.position.x = 2.0
     body.pose.position.y = 3.0
     mock_msg.rigidbodies = [body]

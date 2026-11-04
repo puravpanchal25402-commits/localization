@@ -49,11 +49,12 @@ class SwachhbotLocalisation(Node):
         super().__init__("swachhbot_localisation")
 
         # ---------- Parameters ----------
-        # empty name -> use the first rigid body in the message
-        self.declare_parameter("rigid_body_name", "")
+        # name of the car's rigid body in /pose_modelcars
+        self.declare_parameter("rigid_body_name", "5")
         self.declare_parameter("publish_tf", True)
-        self.rigid_body_name: str = self.get_parameter("rigid_body_name").value
+        self.rigid_body_name: str = str(self.get_parameter("rigid_body_name").value)
         self.publish_tf: bool = self.get_parameter("publish_tf").value
+        self._warned_missing: bool = False
 
         # ---------- Subscribers ----------
         self.optitrack_sub = self.create_subscription(
@@ -112,13 +113,18 @@ class SwachhbotLocalisation(Node):
         Args:
             msg: Message containing tracking positions of rigid bodies.
         """
-        body = None
-        for candidate in msg.rigidbodies:
-            if not self.rigid_body_name or candidate.rigid_body_name == self.rigid_body_name:
-                body = candidate
-                break
+        body = next((rb for rb in msg.rigidbodies
+                     if rb.rigid_body_name == self.rigid_body_name), None)
         if body is None:
+            if not self._warned_missing:
+                names = [rb.rigid_body_name for rb in msg.rigidbodies]
+                self.get_logger().warn(
+                    f"Rigid body '{self.rigid_body_name}' not in /pose_modelcars "
+                    f"(available: {names})"
+                )
+                self._warned_missing = True
             return
+        self._warned_missing = False
 
         p, q = body.pose.position, body.pose.orientation
         self.current_x = p.x

@@ -1,4 +1,5 @@
-"""Unit tests for the SwachhbotLocalisation ROS2 node.
+"""
+Unit tests for the SwachhbotLocalisation ROS2 node.
 
 These tests verify that the SwachhbotLocalisation initializes correctly,
 handles subscriber callbacks, publishes the expected messages, and
@@ -28,10 +29,14 @@ def ros_context() -> Generator[None, None, None]:
 
 @pytest.fixture
 def node() -> Generator[SwachhbotLocalisation, None, None]:
-    """Create a fresh SwachhbotLocalisation instance for each test.
+    """
+    Create a fresh SwachhbotLocalisation instance for each test.
 
-    Yields:
-        SwachhbotLocalisation: A newly created localization module node.
+    Yields
+    ------
+    SwachhbotLocalisation
+        A newly created localization module node.
+
     """
     test_node = SwachhbotLocalisation()
     yield test_node
@@ -39,7 +44,8 @@ def node() -> Generator[SwachhbotLocalisation, None, None]:
 
 
 def test_node_initialization(node: SwachhbotLocalisation) -> None:
-    """Verify that the SwachhbotLocalisation initializes correctly.
+    """
+    Verify that the SwachhbotLocalisation initializes correctly.
 
     Checks that:
         * The node name is correct.

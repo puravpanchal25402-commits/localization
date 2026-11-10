@@ -1,4 +1,5 @@
-"""Localization module node for the SwachhBot project.
+"""
+Localization module node for the SwachhBot project.
 
 This module implements the ROS2 localization node. It fuses OptiTrack poses
 and wheel encoder data with the Extended Kalman Filter of ekf_math.py and
@@ -21,7 +22,8 @@ from localisation.ekf_math import SwachhBotEKF, quat_to_yaw
 
 
 class SwachhbotLocalisation(Node):
-    """ROS2 node responsible for robot localization.
+    """
+    ROS2 node responsible for robot localization.
 
     The node subscribes to the OptiTrack system and the encoder information.
     Every measurement is processed when it arrives (event driven): the EKF
@@ -29,19 +31,33 @@ class SwachhbotLocalisation(Node):
     with that sensor. A timer periodically publishes the vehicle state (and the
     TF transform map -> base_link).
 
-    Attributes:
-        counter_ (int): Counts the number of timer callbacks.
-        frequency_ (float): Timer period in seconds.
-        optitrack_sub: Subscriber for OptiTrack rigid body messages.
-        encoder_sub: Subscriber for Ackermann drive messages.
-        localisation_pub: Publisher for the unified vehicle state.
-        tf_broadcaster: Broadcaster for the map -> base_link transform.
-        timer_: ROS2 timer used for periodic publishing.
-        current_x (float): Most recent X coordinate from tracking.
-        current_y (float): Most recent Y coordinate from tracking.
-        current_velocity (float): Most recent forward speed from encoders.
-        ekf (SwachhBotEKF | None): The filter, created at the first OptiTrack pose.
-        t_last (float): Time of the previous measurement in seconds.
+    Attributes
+    ----------
+    counter_ : int
+        Counts the number of timer callbacks.
+    frequency_ : float
+        Timer period in seconds.
+    optitrack_sub
+        Subscriber for OptiTrack rigid body messages.
+    encoder_sub
+        Subscriber for Ackermann drive messages.
+    localisation_pub
+        Publisher for the unified vehicle state.
+    tf_broadcaster
+        Broadcaster for the map -> base_link transform.
+    timer_
+        ROS2 timer used for periodic publishing.
+    current_x : float
+        Most recent X coordinate from tracking.
+    current_y : float
+        Most recent Y coordinate from tracking.
+    current_velocity : float
+        Most recent forward speed from encoders.
+    ekf : SwachhBotEKF | None
+        The filter, created at the first OptiTrack pose.
+    t_last : float
+        Time of the previous measurement in seconds.
+
     """
 
     def __init__(self) -> None:
@@ -105,13 +121,17 @@ class SwachhbotLocalisation(Node):
 
     # ---------- Callbacks ----------
     def optitrack_callback(self, msg: RigidBodies) -> None:
-        """Handle OptiTrack rigid body pose messages.
+        """
+        Handle OptiTrack rigid body pose messages.
 
         The first pose starts the filter (X0 = [x, y, theta, 0, 0]). Every later
         pose predicts the EKF to the current time and corrects it with x, y, theta.
 
-        Args:
-            msg: Message containing tracking positions of rigid bodies.
+        Parameters
+        ----------
+        msg : RigidBodies
+            Message containing tracking positions of rigid bodies.
+
         """
         body = next((rb for rb in msg.rigidbodies
                      if rb.rigid_body_name == self.rigid_body_name), None)
@@ -147,13 +167,17 @@ class SwachhbotLocalisation(Node):
         )
 
     def encoder_callback(self, msg: AckermannDrive) -> None:
-        """Handle vehicle drive and wheel encoder speed messages.
+        """
+        Handle vehicle drive and wheel encoder speed messages.
 
         Predicts the EKF to the current time and corrects it with the speed v.
         Messages before the first OptiTrack pose are ignored.
 
-        Args:
-            msg: Message containing vehicle speed and steering data.
+        Parameters
+        ----------
+        msg : AckermannDrive
+            Message containing vehicle speed and steering data.
+
         """
         self.current_velocity = msg.speed
 
@@ -170,7 +194,8 @@ class SwachhbotLocalisation(Node):
         )
 
     def timerCallback(self) -> None:
-        """Publish the current localized robot state.
+        """
+        Publish the current localized robot state.
 
         This callback is executed periodically by the ROS timer. It publishes the
         latest EKF estimate as Odometry. Before the filter has started, the last
@@ -231,10 +256,14 @@ class SwachhbotLocalisation(Node):
 
 
 def main(args: list[str] | None = None) -> None:
-    """Start the SwachhbotLocalisation node.
+    """
+    Start the SwachhbotLocalisation node.
 
-    Args:
-        args: Optional command-line arguments passed to ROS2.
+    Parameters
+    ----------
+    args : list[str] | None
+        Optional command-line arguments passed to ROS2.
+
     """
     rclpy.init(args=args)
 

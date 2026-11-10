@@ -1,4 +1,5 @@
-"""Stage 1 - Simulation of the Swachh Bot EKF (Section 6 of the report).
+"""
+Stage 1 - Simulation of the Swachh Bot EKF (Section 6 of the report).
 
 1. Generate a ground-truth path with straight sections and 90 deg turns.
 2. Create noisy sensor data from it: OptiTrack (x, y, quaternion) at 30 Hz,

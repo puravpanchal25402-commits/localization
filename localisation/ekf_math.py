@@ -66,7 +66,8 @@ def process_noise_covariance(x: np.ndarray, dt: float) -> np.ndarray:
 
 
 class SwachhBotEKF:
-    """Extended Kalman Filter for Swachh Bot Localization and Tracking.
+    """
+    Extended Kalman Filter for Swachh Bot Localization and Tracking.
 
     State vector X = [x, y, theta, v, omega]
     """
@@ -111,17 +112,18 @@ class SwachhBotEKF:
     # ---------- Easy access ----------
     @property
     def X(self) -> np.ndarray:
-        """Current state estimate [x, y, theta, v, omega]."""
+        """Return the current state estimate [x, y, theta, v, omega]."""
         return self.kf.x.flatten()
 
     @property
     def P(self) -> np.ndarray:
-        """Current state covariance (5 x 5)."""
+        """Return the current state covariance (5 x 5)."""
         return self.kf.P
 
 
 def run_filter(measurements):
-    """Run the EKF over a list of measurements sorted by time.
+    """
+    Run the EKF over a list of measurements sorted by time.
 
     measurements: list of (t, sensor, data)
         sensor = "optitrack": data = (x, y, qx, qy, qz, qw)

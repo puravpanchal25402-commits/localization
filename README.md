@@ -477,7 +477,7 @@ This project uses **Poetry** for dependency management, so the development envir
 Clone the repository into your ROS 2 workspace:
 
 ```bash
-git clone https://gitlab.hs-coburg.de/swachhbot/swachhbot_localization
+git clone https://github.com/puravpanchal25402-commits/localization
 ```
 
 Install the project dependencies (with the development tools, e.g. matplotlib for the scripts in `tools/`):

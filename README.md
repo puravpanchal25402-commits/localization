@@ -54,7 +54,7 @@ From these it estimates five states: `x`, `y`, `θ`, `v` and the angular velocit
 - ROS 2 node: [`localisation/localisation_node.py`](localisation/localisation_node.py)
 - Evaluation, noise analysis and live demo scripts: [`tools/`](tools/)
 - Experiment plots: [`docs/experiments/`](docs/experiments/)
-- GitLab issue: M4-US2: TRACKING (swachhbot#30) - [user stories of the swachhbot group](https://gitlab.hs-coburg.de/groups/swachhbot/-/work_items?sort=created_date&state=opened&first_page_size=20)
+- GitLab issue: M4-US2: TRACKING (swachhbot#30) (internal, university GitLab)
 
 ---
 

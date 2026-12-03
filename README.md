@@ -1,3 +1,8 @@
+> **About this repository**
+> Localization module of the SwachhBot autonomous robot project (M.Eng. Autonomous Driving, Hochschule Coburg), user story M4-US2 (Tracking) by Purav Panchal and Sai Ganesh Sudigali.
+> **My part:** design and implementation of the Extended Kalman Filter and the ROS 2 localization node: CTRV motion model, process noise model (Φ·Qc·Φᵀ·Δt), OptiTrack and wheel-encoder fusion, offline simulation and tuning on the real car. I also contributed to the evaluation experiments together with Sai Ganesh Sudigali.
+> Original repository (university GitLab): https://gitlab.hs-coburg.de/swachhbot/swachhbot_localization
+
 # SwachhBot Localization Module
 
 The **Localization Module** of the **SwachhBot** project is a ROS 2 package that estimates the pose of the robot and its derivatives. It fuses the pose from the **OptiTrack motion capture system** with the speed of the **wheel encoder** in an **Extended Kalman Filter (EKF)** and publishes all estimated states as one ROS 2 `Odometry` message for the other modules (for example the controller).
